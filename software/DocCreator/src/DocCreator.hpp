@@ -68,6 +68,7 @@ private slots:
   void applyCharacterDegradationModel();
   void applyGradientDomainDegradation();
   void apply3DDistortionModel();
+  void openFakeDocumentDetectionTrainer();
   //void extractConnectedComponents();
   //void componentsLabeling();
   void changeFont(const QString &fontName);
@@ -158,6 +159,7 @@ private:
   QAction *_applyCharacterDegradationModel;
   QAction *_applyGradientDomainDegradation;
   QAction *_distortion3DModelAct;
+  QAction *_fakeDocumentDetectionTrainerAct;
   
   //DocCreator Action
   QAction *_chooseTypeDoc;

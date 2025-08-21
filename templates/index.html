@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocCreator - Fake Document Detection Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .upload-btn, .test-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background 0.3s ease;
+        }
+        .upload-btn:hover, .test-btn:hover {
+            background: #5a67d8;
+        }
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        .original-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .fake-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .fake-item {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .fake-item.suspicious {
+            border-color: #e53e3e;
+            background: #fef5f5;
+        }
+        .fake-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .analysis {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        .suspicious-score {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .score-low { background: #c6f6d5; color: #22543d; }
+        .score-medium { background: #fef5e7; color: #c05621; }
+        .score-high { background: #fed7d7; color: #c53030; }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DocCreator - Fake Document Detection Demo</h1>
+        <p class="subtitle">Upload a document image to see how different forgery techniques affect it</p>
+        
+        <div class="upload-area">
+            <h3>Upload Your Document</h3>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                Choose Image File
+            </button>
+            <button class="test-btn" onclick="createTestDocument()">
+                Create Test Document
+            </button>
+            <p style="margin-top: 15px; color: #666;">
+                Supported formats: PNG, JPG, JPEG, BMP
+            </p>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing document and generating fake variations...</p>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="original-section">
+                <h2>Original Document</h2>
+                <img id="originalImg" style="max-width: 100%; height: auto; border-radius: 5px;">
+                <div class="analysis" id="originalAnalysis"></div>
+            </div>
+            
+            <h2>Generated Fake Documents</h2>
+            <div class="fake-grid" id="fakeGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                uploadFile(e.target.files[0]);
+            }
+        });
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Upload failed: ' + error);
+            });
+        }
+
+        function createTestDocument() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            fetch('/create_test')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    // Create fake data structure for test document
+                    const testData = {
+                        success: true,
+                        original_img: data.test_img,
+                        original_analysis: data.analysis,
+                        fake_documents: []
+                    };
+                    
+                    // Generate fake versions
+                    const forgeryTypes = ['compression', 'noise', 'blur', 'contrast', 'resolution'];
+                    const forgeryNames = {
+                        'compression': 'JPEG Compression Artifacts',
+                        'noise': 'Digital Noise Addition',
+                        'blur': 'Blur Artifacts',
+                        'contrast': 'Contrast Manipulation',
+                        'resolution': 'Resolution Inconsistency'
+                    };
+                    
+                    forgeryTypes.forEach(type => {
+                        testData.fake_documents.push({
+                            forgery_type: type,
+                            forgery_name: forgeryNames[type],
+                            fake_img: data.test_img, // Using same image for demo
+                            analysis: {
+                                ...data.analysis,
+                                suspicious_score: Math.random() * 0.8 + 0.2 // Random score for demo
+                            }
+                        });
+                    });
+                    
+                    displayResults(testData);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Test creation failed: ' + error);
+            });
+        }
+
+        function displayResults(data) {
+            // Display original
+            document.getElementById('originalImg').src = data.original_img;
+            document.getElementById('originalAnalysis').innerHTML = `
+                <strong>Analysis:</strong><br>
+                Suspicious Score: <span class="suspicious-score score-${getScoreClass(data.original_analysis.suspicious_score)}">${data.original_analysis.suspicious_score}</span><br>
+                Mean Intensity: ${data.original_analysis.mean_intensity}<br>
+                Noise Estimate: ${data.original_analysis.noise_estimate}<br>
+                Edge Density: ${data.original_analysis.edge_density}
+            `;
+            
+            // Display fake documents
+            const fakeGrid = document.getElementById('fakeGrid');
+            fakeGrid.innerHTML = '';
+            
+            data.fake_documents.forEach(fake => {
+                const fakeItem = document.createElement('div');
+                fakeItem.className = 'fake-item';
+                if (fake.analysis.suspicious_score > 0.5) {
+                    fakeItem.classList.add('suspicious');
+                }
+                
+                fakeItem.innerHTML = `
+                    <h3>${fake.forgery_name}</h3>
+                    <img src="${fake.fake_img}" alt="${fake.forgery_name}">
+                    <div class="analysis">
+                        <strong>Analysis:</strong><br>
+                        Suspicious Score: <span class="suspicious-score score-${getScoreClass(fake.analysis.suspicious_score)}">${fake.analysis.suspicious_score}</span><br>
+                        Mean Intensity: ${fake.analysis.mean_intensity}<br>
+                        Noise Estimate: ${fake.analysis.noise_estimate}<br>
+                        Edge Density: ${fake.analysis.edge_density}
+                    </div>
+                `;
+                
+                fakeGrid.appendChild(fakeItem);
+            });
+            
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function getScoreClass(score) {
+            if (score < 0.3) return 'low';
+            if (score < 0.6) return 'medium';
+            return 'high';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# DocCreator Enhanced - Fake Document Detection System
+# Core dependencies for the enhanced fake document detection system
+
+# Computer Vision and Image Processing
+opencv-python>=4.5.0
+numpy>=1.19.0
+pillow>=8.0.0
+
+# Web Interface
+flask>=2.0.0
+werkzeug>=2.0.0
+
+# Data Processing and Analysis
+matplotlib>=3.3.0
+scipy>=1.7.0
+
+# Optional: For full GUI application (requires system Qt5 installation)
+# PyQt5>=5.15.0
+
+# Optional: For advanced machine learning features
+# scikit-learn>=1.0.0
+# tensorflow>=2.8.0
+# torch>=1.10.0
+
+# Development and Testing (optional)
+# pytest>=6.0.0
+# pytest-cov>=2.10.0
+# black>=21.0.0
+# flake8>=3.8.0

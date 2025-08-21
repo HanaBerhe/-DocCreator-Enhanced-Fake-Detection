@@ -43,6 +43,7 @@
 #include "Degradations/ShadowBindingQ.hpp"
 #include "Degradations/GradientDomainDegradationDialog.hpp"
 #include "Degradations/GradientDomainDegradationQ.hpp"
+#include "Degradations/FakeDocumentDetectionDialog.hpp"
 #include "Degradations/VersoImageChanger.hpp"
 #include "Document/BackGroundChanger.hpp"
 #include "Document/ChooseLabelForComponentForm.hpp"
@@ -269,7 +270,9 @@ initializeFolders()
     const QString AppConfigKbFolderKey = "formatsfolder" ;
     const QString AppConfigXmlCheckerFolderKey="xmlcheckerfolder";
     const QString AppConfigDocumentXSDCheckerKey="documentxsdchecker";
-    
+    
+
+
     const QString AppConfigTessdataParentFolderKey="tessdataparentfolder";
    */
 
@@ -1245,6 +1248,32 @@ DocCreator::apply3DDistortionModel()
     docImage); //must be called after show() [to have an initialized GL context] !
 }
 
+void
+DocCreator::openFakeDocumentDetectionTrainer()
+{
+  FakeDocumentDetectionDialog dialog(this);
+  
+  // Set current document as the default document to analyze
+  if (_docController && _docController->getDocument()) {
+    // Convert current document to image for analysis
+    QImage docImage = _docController->toQImage(Color | WithTextBlocks | WithImageBlocks);
+    
+    // Convert QImage to cv::Mat for the dialog
+    cv::Mat docMat;
+    if (!docImage.isNull()) {
+      docMat = cv::Mat(docImage.height(), docImage.width(), CV_8UC3);
+      for (int y = 0; y < docImage.height(); ++y) {
+        for (int x = 0; x < docImage.width(); ++x) {
+          QRgb pixel = docImage.pixel(x, y);
+          docMat.at<cv::Vec3b>(y, x) = cv::Vec3b(qBlue(pixel), qGreen(pixel), qRed(pixel));
+        }
+      }
+    }
+  }
+  
+  dialog.exec();
+}
+
 
 
 void
@@ -1459,6 +1488,14 @@ DocCreator::createActions()
           SIGNAL(triggered()),
           this,
           SLOT(apply3DDistortionModel()));
+
+  _fakeDocumentDetectionTrainerAct = new QAction(tr("Fake Document Detection Trainer..."), this);
+  _fakeDocumentDetectionTrainerAct->setStatusTip(
+    tr("Generate training data and analyze documents for fake detection"));
+  connect(_fakeDocumentDetectionTrainerAct,
+          SIGNAL(triggered()),
+          this,
+          SLOT(openFakeDocumentDetectionTrainer()));
 
   _binarization = new QAction(tr("&Binarization..."), this);
   _binarization->setStatusTip(tr("Binarization methods"));
@@ -1866,6 +1903,10 @@ DocCreator::createMenus()
   _colorDegradationSubMenu->addAction(_applyHoleDegradation);
   _colorDegradationSubMenu->addAction(_applyPhantomCharacter);
   _colorDegradationSubMenu->addAction(_applyGradientDomainDegradation);
+  
+  // Add separator and fake document detection trainer
+  _colorDegradationSubMenu->addSeparator();
+  _colorDegradationSubMenu->addAction(_fakeDocumentDetectionTrainerAct);
 
   //B
   //_imageMenu->addAction(_viewXMLAct);

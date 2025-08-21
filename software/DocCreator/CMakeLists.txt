@@ -88,6 +88,7 @@ SET(
   src/Degradations/HoleDegradationDialog.hpp
   src/Degradations/PhantomCharacterDialog.hpp
   src/Degradations/GradientDomainDegradationDialog.hpp
+  src/Degradations/FakeDocumentDetectionDialog.hpp
   src/Degradations/VersoImageChanger.hpp
   src/RandomDocument/RandomDocumentParameters.hpp
   src/RandomDocument/RandomDocumentExporter.hpp
@@ -139,6 +140,7 @@ SET(
   src/Degradations/HoleDegradationDialog.cpp
   src/Degradations/PhantomCharacterDialog.cpp
   src/Degradations/GradientDomainDegradationDialog.cpp
+  src/Degradations/FakeDocumentDetectionDialog.cpp
   src/Degradations/ImageGenerationFromDirDialog.cpp
   src/RandomDocument/RandomDocumentCreator.cpp
   src/RandomDocument/RandomBackGroundChanger.cpp
